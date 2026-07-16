@@ -97,7 +97,10 @@ fi
 # ── Install Xray ──────────────────────────────────────────────────────────────
 
 info "Installing Xray ${XRAY_VERSION}"
-bash <(curl -fsSL https://github.com/XTLS/Xray-install/raw/main/install-release.sh) \
+# Installer pinned to a commit SHA: the Xray version is pinned above, so pin the
+# install logic too — raw/main is a moving target in the same trust chain.
+XRAY_INSTALL_REF="e741a4f56d368afbb9e5be3361b40c4552d3710d"
+bash <(curl -fsSL "https://github.com/XTLS/Xray-install/raw/${XRAY_INSTALL_REF}/install-release.sh") \
     install --version "${XRAY_VERSION}" 2>&1 | tail -5
 
 # The installer's systemd unit (and any drop-in it creates) is the source of
@@ -155,7 +158,7 @@ cat > "$CONFIG_PATH" <<EOF
       }
     }
   }],
-  "outbounds": [{"protocol": "freedom"}]
+  "outbounds": [{"protocol": "freedom", "settings": {"domainStrategy": "UseIPv4"}}]
 }
 EOF
 
