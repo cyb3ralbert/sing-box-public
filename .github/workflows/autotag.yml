@@ -1,0 +1,39 @@
+name: autotag setup-server.sh
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - setup-server.sh
+
+permissions:
+  contents: write
+
+concurrency:
+  group: autotag
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+
+      - name: Bump patch tag and cut a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          latest=$(git tag -l 'v*' --sort=-v:refname | head -1)
+          [ -n "$latest" ] || latest=v1.0.0
+          IFS=. read -r maj min pat <<< "${latest#v}"
+          pat=${pat:-0}
+          next="v${maj}.${min}.$((pat + 1))"
+          echo "latest=$latest -> next=$next"
+          git tag "$next"
+          git push origin "$next"
+          gh release create "$next" \
+            --title "$next" \
+            --notes "Automated release: setup-server.sh changed in ${GITHUB_SHA:0:7}."
