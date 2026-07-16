@@ -1,8 +1,7 @@
 # sing-box-public
 
 Xray VLESS Reality server setup and a matching sing-box client config generator.
-Self-hosted encrypted proxy with TLS 1.3 fingerprint mimicry, for censorship
-circumvention.
+Self-hosted encrypted proxy with TLS 1.3 fingerprint mimicry, for privacy.
 
 ## Layout
 
@@ -49,6 +48,7 @@ cp .env.example .env    # fill REALITY_* from the server output
 - **IPv4 egress:** if the server has IPv6, Xray exits over IPv6 by default and some
   apps break. The config forces a `freedom` outbound with `domainStrategy: UseIPv4`.
 - **Trust boundary:** the Reality private key is generated on the VPS, so the
-  hosting provider is inside the trust boundary. Adequate for censorship
-  circumvention; not adequate if the threat model includes the provider itself.
+  hosting provider is inside the trust boundary. Fine when the goal is privacy
+  from third parties on the network; not adequate if the threat model includes
+  the provider itself.
 - **Port 443** mimics HTTPS and passes most firewalls.
